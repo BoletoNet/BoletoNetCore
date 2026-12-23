@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using BoletoNetCore.Exceptions;
 using BoletoNetCore.Extensions;
 using static System.String;
@@ -22,7 +23,20 @@ namespace BoletoNetCore
             var contaBancaria = Beneficiario.ContaBancaria;
 
             if (!CarteiraFactory<BancoSicoob>.CarteiraEstaImplementada(contaBancaria.CarteiraComVariacaoPadrao))
+            {
+                if (IsNullOrWhiteSpace(contaBancaria.VariacaoCarteiraPadrao))
+                {
+                    var variacoes = CarteiraFactory<BancoSicoob>.ObterCarteiras(c => c.Carteira == contaBancaria.CarteiraPadrao)
+                        .Select(c => c.VariacaoCarteira)
+                        .OrderBy(v => v)
+                        .ToList();
+
+                    if (variacoes.Count > 0)
+                        throw BoletoNetCoreException.VariacaoCarteiraNaoInformada(contaBancaria.CarteiraPadrao, Join(", ", variacoes));
+                }
+
                 throw BoletoNetCoreException.CarteiraNaoImplementada(contaBancaria.CarteiraComVariacaoPadrao);
+            }
 
             var codigoBeneficiario = Beneficiario.Codigo;
             if (Beneficiario.CodigoDV == Empty)

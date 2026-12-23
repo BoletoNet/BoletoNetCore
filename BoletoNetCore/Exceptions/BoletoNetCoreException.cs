@@ -61,6 +61,9 @@ namespace BoletoNetCore.Exceptions
         public static Exception CarteiraNaoImplementada(string carteiraComVariacao)
             => new BoletoNetCoreException($"Carteira não implementada: {carteiraComVariacao}");
 
+        public static Exception VariacaoCarteiraNaoInformada(string carteira, string variacoesImplementadas)
+            => new BoletoNetCoreException($"A variação da carteira {carteira} não foi informada (VariacaoCarteiraPadrao). Variações implementadas: {variacoesImplementadas}.");
+
         public static Exception NumeroSequencialInvalido(int numeroSequencial)
             => new BoletoNetCoreException($"Número sequencial é inválido: {numeroSequencial}");
         
