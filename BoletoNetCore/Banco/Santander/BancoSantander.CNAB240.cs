@@ -461,7 +461,8 @@ namespace BoletoNetCore
                 //Identificação de Ocorrência
                 boleto.CodigoMovimentoRetorno = registro.Substring(15, 2);
                 boleto.DescricaoMovimentoRetorno = Cnab.MovimentoRetornoCnab240(boleto.CodigoMovimentoRetorno);
-                boleto.CodigoMotivoOcorrencia = registro.Substring(213, 10);
+                //209 – 218 Motivo da ocorrência, logo após a tarifa (194 – 208)
+                boleto.CodigoMotivoOcorrencia = registro.Substring(208, 10);
                 boleto.ListMotivosOcorrencia = Cnab.MotivoOcorrenciaCnab240(boleto.CodigoMotivoOcorrencia, boleto.CodigoMovimentoRetorno);
 
                 //Número do Documento
@@ -484,7 +485,10 @@ namespace BoletoNetCore
                 //129 – 143 Número de inscrição Pagador N 015 30 - LAYOUT V 2.8 Fevereiro/2017 Pág 9
                 //aqui, apesar de haver 15 caracteres no layout, pegamos apenas os últimos 14(o necessário) pois há uma validação no momento da atribuição(set) do CPFCNPJ
                 boleto.Pagador = new Pagador();
-                boleto.Pagador.CPFCNPJ = registro.Substring(129, 14);
+                //em algumas instruções rejeitadas o banco envia o campo em branco
+                var documentoPagador = registro.Substring(129, 14).Trim();
+                if (documentoPagador != string.Empty)
+                    boleto.Pagador.CPFCNPJ = documentoPagador;
 
                 //144 - 183 Nome do Pagador A 040 - LAYOUT V 2.8 Fevereiro/2017 Pág 9
                 boleto.Pagador.Nome = registro.Substring(143, 40);
