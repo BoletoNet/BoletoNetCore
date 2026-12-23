@@ -326,14 +326,15 @@ namespace BoletoNetCore
 
                 //Valores do Título
                 boleto.ValorTitulo = Convert.ToDecimal(registro.Substring(152, 13)) / 100;
-                boleto.ValorTarifas = Convert.ToDecimal(registro.Substring(175, 13)) / 100;
+                // Arquivos antigos podem trazer a tarifa em branco
+                var tarifa = registro.Substring(175, 13).Trim();
+                boleto.ValorTarifas = tarifa == string.Empty ? 0 : Convert.ToDecimal(tarifa) / 100;
                 boleto.ValorAbatimento = Convert.ToDecimal(registro.Substring(227, 13)) / 100;
                 boleto.ValorDesconto = Convert.ToDecimal(registro.Substring(240, 13)) / 100;
+                // O valor pago do arquivo já inclui juros e multa
                 boleto.ValorPago = Convert.ToDecimal(registro.Substring(253, 13)) / 100;
                 boleto.ValorJurosDia = Convert.ToDecimal(registro.Substring(266, 13)) / 100;
                 boleto.ValorOutrosCreditos = Convert.ToDecimal(registro.Substring(279, 13)) / 100;
-
-                boleto.ValorPago += boleto.ValorJurosDia;
 
                 // Data do Crédito
                 boleto.DataCredito = Utils.ToDateTime(Utils.ToInt32(registro.Substring(328, 8)).ToString("####-##-##"));
